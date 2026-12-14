@@ -85,9 +85,8 @@ python evals/run_evals.py --case badlar-ambiguous --repeat 5   # ¿qué tan esta
 ```
 
 Las evals usan la API real, así que cada corrida se paga: con Haiku, las 9
-preguntas costaron US$ 0,004 (sin contar el juez). Opus cuesta 40 veces más por
-token. El costo se muestra al final. Correrlas con los tres modelos muestra si
-vale la pena pagar más por un modelo más grande.
+preguntas cuestan entre US$ 0,002 y 0,004 (sin contar el juez). Opus cuesta 40
+veces más por token. El costo se muestra al final.
 
 Los tests prueban el cliente del BCRA, las herramientas MCP (a través de un
 cliente MCP real conectado en el mismo proceso) y el loop del agente (con un
@@ -109,6 +108,11 @@ corrida guarda las respuestas y todas las llamadas en `evals/results/`.
 | Fecha | Modelo | Aciertos | Costo total | Llamadas a herramientas por pregunta |
 |---|---|---|---|---|
 | 2026-12-14 | Haiku 5.5 | 8/9 | US$ 0,0041 | 1 a 3 |
+| 2026-12-14 | Haiku 5.5 | **9/9** | US$ 0,0022 | 1 a 3 |
+
+Con Haiku pasan todos los casos, por menos de un centavo de dólar las 9
+preguntas, así que no hace falta un modelo más grande. La segunda corrida costó
+la mitad porque el system prompt y las herramientas ya estaban en la caché.
 
 El único fallo de la primera corrida fue un error de la eval, no del agente.
 En `yearly-inflation` el agente respondió bien (33,1 %) con una sola llamada:
