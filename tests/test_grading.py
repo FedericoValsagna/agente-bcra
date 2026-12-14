@@ -3,6 +3,7 @@ from pathlib import Path
 
 from agente_bcra.agent import AgentResult, ToolCall
 from agente_bcra.grading import grade, has_number
+from agente_bcra.models import MODELS
 
 CASES = Path(__file__).resolve().parent.parent / "evals" / "cases.json"
 
@@ -21,6 +22,7 @@ def test_a_good_result_passes_every_code_check():
         answer="La inflación de octubre fue 2,2 %.",
         stop_reason="end_turn",
         turns=3,
+        model=MODELS["haiku"],
         tool_calls=[ToolCall("get_series", {"variable_id": 27}, "", False)],
     )
     assert all(check.passed for check in grade(case, result))
@@ -32,6 +34,7 @@ def test_reading_the_wrong_series_fails():
         answer="2,2",
         stop_reason="end_turn",
         turns=2,
+        model=MODELS["haiku"],
         tool_calls=[ToolCall("get_series", {"variable_id": 28}, "", False)],
     )
     failed = [check.name for check in grade(case, result) if not check.passed]

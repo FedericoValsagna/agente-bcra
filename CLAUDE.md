@@ -9,6 +9,8 @@ Arquitectura y decisiones: README.md y docs/adr/.
 - `src/agente_bcra/server.py`: servidor MCP con las herramientas. Los docstrings de las herramientas
   son las descripciones que lee Claude: cambiarlos con cuidado y correr las evals después.
 - `src/agente_bcra/bcra.py`: cliente de la API del BCRA, solo con la biblioteca estándar.
+- `src/agente_bcra/models.py`: los modelos de Claude que se pueden usar y sus precios. Haiku por
+  defecto; `--model` o `AGENTE_BCRA_MODEL` para cambiarlo.
 - `evals/`: casos con respuesta conocida sobre `fixtures/` (datos grabados el 2026-12-12).
 
 ## Comandos

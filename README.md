@@ -16,7 +16,7 @@ un cambio lo mejoró o lo empeoró.
 ## Cómo funciona
 
 ```
- pregunta ──> agent.py ──────────────> API de Claude (claude-opus-5-5)
+ pregunta ──> agent.py ──────────────> API de Claude (Haiku 5.5 por defecto)
                │  loop de tool use       pide herramientas / responde
                │
                └── cliente MCP ──stdio──> server.py (servidor MCP) ──> API del BCRA
@@ -51,6 +51,24 @@ agente-bcra "¿A cuánto cerró ayer el dólar mayorista?"
 agente-bcra --trace "¿Cuál fue la inflación de octubre?"   # muestra cada llamada a herramientas
 ```
 
+### Elegir el modelo
+
+Por defecto usa **Haiku 5.5**: la tarea es simple (buscar una serie, leer un
+valor, pedir una cuenta) y es el modelo más barato. Se puede cambiar por
+pregunta con `--model`, o para todo con la variable de entorno `AGENTE_BCRA_MODEL`.
+Los modelos y sus precios están en [`models.py`](src/agente_bcra/models.py).
+
+| `--model` | Modelo | Precio por millón de tokens (entrada / salida) |
+|---|---|---|
+| `haiku` (por defecto) | claude-haiku-5-5 | US$ 0,10 / 0,50 |
+| `sonnet` | claude-sonnet-5-5 | US$ 2 / 10 |
+| `opus` | claude-opus-5-5 | US$ 4 / 20 |
+
+```bash
+agente-bcra --model sonnet "¿Cuánto da hoy la tasa BADLAR?"
+export AGENTE_BCRA_MODEL=opus   # para todas las corridas de esta terminal
+```
+
 ### Usar las herramientas desde Claude Code (MCP)
 
 ```bash
@@ -60,10 +78,15 @@ claude mcp add bcra -- python -m agente_bcra.server
 ## Tests y evals
 
 ```bash
-pytest          # 24 tests, sin API key: la API de Claude está simulada
-python evals/run_evals.py                          # todos los casos, con la API real de Claude
+pytest          # 28 tests, gratis: la API de Claude está simulada
+python evals/run_evals.py                          # todos los casos, con la API real de Claude (pago)
+python evals/run_evals.py --model opus             # los mismos casos con otro modelo
 python evals/run_evals.py --case badlar-ambiguous --repeat 5   # ¿qué tan estable es un caso?
 ```
+
+Las evals usan la API real, así que cada corrida se paga: unos US$ 0,03 con
+Haiku y alrededor de US$ 1 con Opus. El costo se muestra al final. Correrlas con
+los tres modelos muestra si vale la pena pagar más por un modelo más grande.
 
 Los tests prueban el cliente del BCRA, las herramientas MCP (a través de un
 cliente MCP real conectado en el mismo proceso) y el loop del agente (con un

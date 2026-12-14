@@ -4,7 +4,10 @@ import asyncio
 import copy
 from types import SimpleNamespace as NS
 
+import pytest
+
 from agente_bcra.agent import run_agent
+from agente_bcra.models import MODELS, resolve
 
 
 def text(value):
@@ -128,12 +131,48 @@ def test_adds_up_tokens_and_cost():
         response("end_turn", text("ok"), input_tokens=2000, output_tokens=200),
     )
 
-    result = run(llm, FakeTools())
+    result = run(llm, FakeTools(), model=MODELS["opus"])
 
     assert result.usage.input_tokens == 3000
     assert result.usage.output_tokens == 300
     # 3000 * $4 + 300 * $20 per million tokens
-    assert result.usage.cost_usd == (3000 * 4 + 300 * 20) / 1_000_000
+    assert result.cost_usd == pytest.approx((3000 * 4 + 300 * 20) / 1_000_000)
+
+
+def test_uses_haiku_unless_configured(monkeypatch):
+    monkeypatch.delenv("AGENTE_BCRA_MODEL", raising=False)
+    llm = FakeLLM(response("end_turn", text("ok")))
+
+    run(llm, FakeTools())
+
+    assert llm.requests[0]["model"] == "claude-haiku-5-5"
+
+
+def test_the_environment_variable_picks_the_model(monkeypatch):
+    monkeypatch.setenv("AGENTE_BCRA_MODEL", "sonnet")
+    llm = FakeLLM(response("end_turn", text("ok")))
+
+    run(llm, FakeTools())
+
+    assert llm.requests[0]["model"] == "claude-sonnet-5-5"
+
+
+def test_fallbacks_are_sent_only_to_models_that_support_them():
+    haiku, opus = (
+        FakeLLM(response("end_turn", text("ok"))),
+        FakeLLM(response("end_turn", text("ok"))),
+    )
+
+    run(haiku, FakeTools(), model=MODELS["haiku"])
+    run(opus, FakeTools(), model=MODELS["opus"])
+
+    assert "fallbacks" not in haiku.requests[0]
+    assert opus.requests[0]["fallbacks"] == "default"
+
+
+def test_an_unknown_model_name_is_rejected():
+    with pytest.raises(ValueError, match="haiku, sonnet, opus"):
+        resolve("gpt")
 
 
 def test_todays_date_goes_in_the_message_not_in_the_system_prompt():

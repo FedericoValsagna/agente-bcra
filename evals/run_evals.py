@@ -1,10 +1,12 @@
 """Run the agent on every case in cases.json and grade the answers.
 
 The BCRA data comes from fixtures/ (recorded on 2026-12-12), so the expected
-numbers do not change from one day to the next. The Claude API is real: each
-run costs a few cents, and the cost is printed at the end.
+numbers do not change from one day to the next. The Claude API is real, so
+each run costs money: about US$ 0.03 with Haiku (the default) and about US$ 1
+with Opus. The cost is printed at the end.
 
-    python evals/run_evals.py                  # all cases
+    python evals/run_evals.py                  # all cases, default model
+    python evals/run_evals.py --model sonnet   # compare models
     python evals/run_evals.py --case badlar-ambiguous --repeat 3
 """
 
@@ -28,19 +30,20 @@ os.environ["AGENTE_BCRA_FIXTURES"] = str(FIXTURES)
 import anthropic  # noqa: E402
 
 from agente_bcra.agent import run_agent  # noqa: E402
-from agente_bcra.cli import explain  # noqa: E402
+from agente_bcra.cli import add_model_option, explain  # noqa: E402
 from agente_bcra.grading import grade, judge  # noqa: E402
 from agente_bcra.mcp_tools import open_tools  # noqa: E402
+from agente_bcra.models import Model, resolve  # noqa: E402
 
 
-async def run(cases: list[dict], repeat: int) -> list[dict]:
+async def run(cases: list[dict], repeat: int, model: Model) -> list[dict]:
     llm = anthropic.AsyncAnthropic()
     records: list[dict] = []
     async with open_tools() as tools:
         try:
             for case in cases:
                 for attempt in range(1, repeat + 1):
-                    records.append(await run_case(case, attempt, llm, tools))
+                    records.append(await run_case(case, attempt, llm, tools, model))
                     print_record(records[-1])
         except Exception as error:
             failure = error  # raise it outside the MCP client: see cli.ask
@@ -49,13 +52,14 @@ async def run(cases: list[dict], repeat: int) -> list[dict]:
     raise failure
 
 
-async def run_case(case: dict, attempt: int, llm, tools) -> dict:
-    result = await run_agent(case["question"], llm, tools, today=TODAY)
+async def run_case(case: dict, attempt: int, llm, tools, model: Model) -> dict:
+    result = await run_agent(case["question"], llm, tools, today=TODAY, model=model)
     checks = grade(case, result)
     if "judge" in case:
         checks.append(await judge(llm, case["question"], result.answer, case["judge"]))
     return {
         "case": case["id"],
+        "model": model.id,
         "attempt": attempt,
         "passed": all(check.passed for check in checks),
         "checks": [vars(check) for check in checks],
@@ -63,7 +67,7 @@ async def run_case(case: dict, attempt: int, llm, tools) -> dict:
         "tool_calls": [vars(call) for call in result.tool_calls],
         "turns": result.turns,
         "usage": vars(result.usage),
-        "cost_usd": result.usage.cost_usd,
+        "cost_usd": result.cost_usd,
     }
 
 
@@ -80,7 +84,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--case", help="run only this case id")
     parser.add_argument("--repeat", type=int, default=1, help="runs per case, to see variance")
+    add_model_option(parser)
     args = parser.parse_args()
+    model = resolve(args.model)
+    print(f"Model: {model.id}\n")
 
     cases = json.loads((ROOT / "evals" / "cases.json").read_text(encoding="utf-8"))
     if args.case:
@@ -89,7 +96,7 @@ def main() -> None:
             sys.exit(f"No case with id {args.case}")
 
     try:
-        records = asyncio.run(run(cases, args.repeat))
+        records = asyncio.run(run(cases, args.repeat, model))
     except Exception as error:
         message = explain(error)
         if message is None:
@@ -104,7 +111,7 @@ def main() -> None:
 
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(exist_ok=True)
-    out_file = out_dir / f"{datetime.now():%Y-%m-%d_%H%M%S}.json"
+    out_file = out_dir / f"{datetime.now():%Y-%m-%d_%H%M%S}_{args.model or model.id}.json"
     out_file.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Details (answers and every tool call): {out_file.relative_to(ROOT)}")
     sys.exit(0 if passed == len(records) else 1)

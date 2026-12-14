@@ -13,12 +13,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Protocol
 
-MODEL = "claude-opus-5-5"
+from agente_bcra.models import Model, resolve
+
 MAX_TURNS = 8  # model calls per question; a guard against loops that never end
 MAX_TOKENS = 16000
-
-# USD per million tokens for claude-opus-5-5 (Anthropic price list, November 2026).
-PRICES = {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20}
 
 SYSTEM_PROMPT = """\
 You answer questions about Argentine monetary and financial statistics with data \
@@ -64,13 +62,12 @@ class Usage:
         for name in vars(self):
             setattr(self, name, getattr(self, name) + (getattr(usage, name, 0) or 0))
 
-    @property
-    def cost_usd(self) -> float:
+    def cost_usd(self, model: Model) -> float:
         return (
-            self.input_tokens * PRICES["input"]
-            + self.output_tokens * PRICES["output"]
-            + self.cache_creation_input_tokens * PRICES["cache_write"]
-            + self.cache_read_input_tokens * PRICES["cache_read"]
+            self.input_tokens * model.input
+            + self.output_tokens * model.output
+            + self.cache_creation_input_tokens * model.cache_write
+            + self.cache_read_input_tokens * model.cache_read
         ) / 1_000_000
 
 
@@ -87,8 +84,13 @@ class AgentResult:
     answer: str
     stop_reason: str
     turns: int
+    model: Model
     tool_calls: list[ToolCall] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
+
+    @property
+    def cost_usd(self) -> float:
+        return self.usage.cost_usd(self.model)
 
 
 async def run_agent(
@@ -97,33 +99,41 @@ async def run_agent(
     tools: ToolBackend,
     *,
     today: date | None = None,
-    model: str = MODEL,
+    model: Model | None = None,
     effort: str = "medium",
     max_turns: int = MAX_TURNS,
 ) -> AgentResult:
-    """Answer one question. `llm` is an anthropic.AsyncAnthropic client (or a fake)."""
+    """Answer one question. `llm` is an anthropic.AsyncAnthropic client (or a fake).
+
+    `model` defaults to the one configured in models.py (Haiku, unless
+    AGENTE_BCRA_MODEL says otherwise)."""
+    model = model or resolve()
     today = today or date.today()
+    # If a safety check declines the request, the API retries it on another
+    # model inside the same call instead of just stopping (not on Haiku).
+    fallback = (
+        {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+        if model.fallbacks
+        else {}
+    )
     tool_definitions = await tools.list_tools()
     # The date goes in the user message, not in the system prompt, so the
     # system prompt stays the same every day and can be cached.
     messages: list[dict[str, Any]] = [
         {"role": "user", "content": f"Today is {today.isoformat()}.\n\n{question}"}
     ]
-    result = AgentResult(answer="", stop_reason="", turns=0)
+    result = AgentResult(answer="", stop_reason="", turns=0, model=model)
 
     for turn in range(1, max_turns + 1):
         response = await llm.beta.messages.create(
-            model=model,
+            model=model.id,
             max_tokens=MAX_TOKENS,
             system=SYSTEM_PROMPT,
             tools=tool_definitions,
             messages=messages,
             output_config={"effort": effort},
             cache_control={"type": "ephemeral"},
-            # If a safety check declines the request, the API retries it on
-            # another model inside the same call instead of just stopping.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **fallback,
         )
         result.turns = turn
         result.usage.add(response.usage)

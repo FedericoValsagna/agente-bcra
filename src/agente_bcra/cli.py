@@ -11,12 +11,13 @@ import anthropic
 
 from agente_bcra.agent import AgentResult, run_agent
 from agente_bcra.mcp_tools import open_tools
+from agente_bcra.models import ENV_VAR, MODELS, Model, resolve
 
 
-async def ask(question: str) -> AgentResult:
+async def ask(question: str, model: Model) -> AgentResult:
     async with open_tools() as tools:
         try:
-            return await run_agent(question, anthropic.AsyncAnthropic(), tools)
+            return await run_agent(question, anthropic.AsyncAnthropic(), tools, model=model)
         except Exception as error:
             # Raised inside the MCP client's task group, the error would come out
             # wrapped in an ExceptionGroup. Leave the block first, then raise it.
@@ -26,7 +27,7 @@ async def ask(question: str) -> AgentResult:
 
 def explain(error: Exception) -> str | None:
     """A one-line message for the errors a user can fix, or None."""
-    if isinstance(error, anthropic.AuthenticationError) or (
+    if isinstance(error, anthropic.AuthenticationError | anthropic.CredentialsError) or (
         isinstance(error, TypeError) and "authentication method" in str(error)
     ):
         return "No valid credentials: run `ant auth login`, or set ANTHROPIC_API_KEY."
@@ -39,14 +40,23 @@ def explain(error: Exception) -> str | None:
     return None
 
 
+def add_model_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--model",
+        choices=list(MODELS),
+        help=f"Claude model to use (default: ${ENV_VAR}, else haiku)",
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ask about BCRA statistics.")
     parser.add_argument("question")
     parser.add_argument("--trace", action="store_true", help="show every tool call")
+    add_model_option(parser)
     args = parser.parse_args()
 
     try:
-        result = asyncio.run(ask(args.question))
+        result = asyncio.run(ask(args.question, resolve(args.model)))
     except Exception as error:
         message = explain(error)
         if message is None:
@@ -62,9 +72,9 @@ def main() -> None:
     print(result.answer)
     usage = result.usage
     print(
-        f"\n[{result.turns} model calls, {len(result.tool_calls)} tool calls, "
+        f"\n[{result.model.id}: {result.turns} model calls, {len(result.tool_calls)} tool calls, "
         f"{usage.input_tokens + usage.cache_read_input_tokens + usage.cache_creation_input_tokens}"
-        f" input + {usage.output_tokens} output tokens, US$ {usage.cost_usd:.4f}]",
+        f" input + {usage.output_tokens} output tokens, US$ {result.cost_usd:.4f}]",
         file=sys.stderr,
     )
 
