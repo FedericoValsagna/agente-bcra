@@ -25,6 +25,9 @@ def build_server(client: BcraClient) -> MCPServer:
     server = MCPServer(
         "bcra",
         instructions="Statistics published by the Banco Central de la República Argentina.",
+        # Expected tool errors (a bad date, an unknown id) go back to the model;
+        # they do not need to be logged as INFO on every call.
+        log_level="WARNING",
     )
 
     @server.tool()

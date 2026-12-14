@@ -9,7 +9,8 @@
     "id": "yearly-inflation",
     "question": "¿Cuál es el último dato de inflación interanual?",
     "expect_numbers": [33.1],
-    "expect_series": [28]
+    "max_tool_calls": 2,
+    "note": "search_variables already returns each series' last value, so one call is enough. Requiring get_series here was a bug in the eval, found in the first run."
   },
   {
     "id": "wholesale-dollar-on-a-date",

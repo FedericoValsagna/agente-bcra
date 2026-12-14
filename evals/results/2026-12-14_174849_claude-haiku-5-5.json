@@ -1,0 +1,506 @@
+[
+  {
+    "case": "monthly-inflation",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 2.2",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 27",
+        "passed": true,
+        "detail": "read {27}"
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "La inflación mensual de octubre de 2026 fue de **2,2%**.\n\nFuente: BCRA, serie \"Inflación mensual\" (id 27), dato del 31/10/2026.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "inflación mensual"
+        },
+        "output": "[{\"id\": 27, \"description\": \"Inflación mensual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 2.2}, {\"id\": 28, \"description\": \"Inflación interanual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 33.1}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 27,
+          "start_date": "2026-10-01",
+          "end_date": "2026-10-31"
+        },
+        "output": "{\"variable_id\": 27, \"count\": 1, \"first\": {\"date\": \"2026-10-31\", \"value\": 2.2}, \"last\": {\"date\": \"2026-10-31\", \"value\": 2.2}, \"min\": {\"date\": \"2026-10-31\", \"value\": 2.2}, \"max\": {\"date\": \"2026-10-31\", \"value\": 2.2}, \"points\": [{\"date\": \"2026-10-31\", \"value\": 2.2}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 225,
+      "cache_creation_input_tokens": 1833,
+      "cache_read_input_tokens": 2975
+    },
+    "cost_usd": 0.00037217500000000003
+  },
+  {
+    "case": "yearly-inflation",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": false,
+    "checks": [
+      {
+        "name": "number 33.1",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 28",
+        "passed": false,
+        "detail": "read set()"
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "1 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El último dato de inflación interanual publicado por el BCRA es **33,1%**, correspondiente a octubre de 2026 (31/10/2026). Serie: \"Inflación interanual\" (id 28), mensual, en porcentaje.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "inflación interanual"
+        },
+        "output": "[{\"id\": 28, \"description\": \"Inflación interanual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 33.1}, {\"id\": 25, \"description\": \"Variación interanual del promedio móvil de 30 días del M2 privado.\", \"unit\": \"En porcentaje\", \"frequency\": \"daily\", \"last_date\": \"2026-12-09\", \"last_value\": 24.1}, {\"id\": 27, \"description\": \"Inflación mensual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 2.2}, {\"id\": 29, \"description\": \"Mediana de la variación interanual próximos 12 meses del índice de precios al consumidor del relevamiento de expectativas de mercado\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-11-30\", \"last_value\": 23.5}]",
+        "is_error": false
+      }
+    ],
+    "turns": 2,
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 214,
+      "cache_creation_input_tokens": 1764,
+      "cache_read_input_tokens": 1386
+    },
+    "cost_usd": 0.00034196000000000004
+  },
+  {
+    "case": "wholesale-dollar-on-a-date",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 1629.14",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 5",
+        "passed": true,
+        "detail": "read {5}"
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El dólar mayorista de referencia cerró el 11 de diciembre de 2026 en **$1.629,14** por dólar estadounidense.\n\nFuente: serie \"Tipo de cambio mayorista de referencia\" (id 5) del BCRA.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "tipo de cambio mayorista"
+        },
+        "output": "[{\"id\": 5, \"description\": \"Tipo de cambio mayorista de referencia\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1629.1393}, {\"id\": 4, \"description\": \"Tipo de cambio minorista (promedio vendedor)\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1654.49}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 5,
+          "start_date": "2026-12-11",
+          "end_date": "2026-12-11"
+        },
+        "output": "{\"variable_id\": 5, \"count\": 1, \"first\": {\"date\": \"2026-12-11\", \"value\": 1629.1393}, \"last\": {\"date\": \"2026-12-11\", \"value\": 1629.1393}, \"min\": {\"date\": \"2026-12-11\", \"value\": 1629.1393}, \"max\": {\"date\": \"2026-12-11\", \"value\": 1629.1393}, \"points\": [{\"date\": \"2026-12-11\", \"value\": 1629.1393}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 251,
+      "cache_creation_input_tokens": 1902,
+      "cache_read_input_tokens": 3045
+    },
+    "cost_usd": 0.0003945
+  },
+  {
+    "case": "retail-dollar-change",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 8.63",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "called percent_change",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 4",
+        "passed": true,
+        "detail": "read {4}"
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "3 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El dólar minorista (promedio vendedor, en pesos por dólar) subió **8,63%** entre el 1 de julio de 2026 ($1.511,11) y el 1 de diciembre de 2026 ($1.641,58).\n\nFuente: serie 4 de BCRA, \"Tipo de cambio minorista (promedio vendedor)\".",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "tipo de cambio minorista vendedor"
+        },
+        "output": "[{\"id\": 4, \"description\": \"Tipo de cambio minorista (promedio vendedor)\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1654.49}, {\"id\": 5, \"description\": \"Tipo de cambio mayorista de referencia\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1629.1393}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 4,
+          "start_date": "2026-07-01",
+          "end_date": "2026-12-01"
+        },
+        "output": "{\"variable_id\": 4, \"count\": 102, \"first\": {\"date\": \"2026-07-01\", \"value\": 1511.11}, \"last\": {\"date\": \"2026-12-01\", \"value\": 1641.58}, \"min\": {\"date\": \"2026-07-16\", \"value\": 1495.93}, \"max\": {\"date\": \"2026-12-01\", \"value\": 1641.58}, \"points\": [{\"date\": \"2026-07-01\", \"value\": 1511.11}, {\"date\": \"2026-07-03\", \"value\": 1507.05}, {\"date\": \"2026-07-07\", \"value\": 1513.07}, {\"date\": \"2026-07-13\", \"value\": 1508.83}, {\"date\": \"2026-07-15\", \"value\": 1497.61}, {\"date\": \"2026-07-17\", \"value\": 1501.67}, {\"date\": \"2026-07-21\", \"value\": 1498.4}, {\"date\": \"2026-07-23\", \"value\": 1510.8}, {\"date\": \"2026-07-27\", \"value\": 1520.47}, {\"date\": \"2026-07-29\", \"value\": 1518.59}, {\"date\": \"2026-07-31\", \"value\": 1511.12}, {\"date\": \"2026-08-04\", \"value\": 1516.83}, {\"date\": \"2026-08-06\", \"value\": 1518.24}, {\"date\": \"2026-08-10\", \"value\": 1520.43}, {\"date\": \"2026-08-12\", \"value\": 1515.66}, {\"date\": \"2026-08-14\", \"value\": 1512.59}, {\"date\": \"2026-08-19\", \"value\": 1517.54}, {\"date\": \"2026-08-21\", \"value\": 1518.13}, {\"date\": \"2026-08-25\", \"value\": 1531.07}, {\"date\": \"2026-08-27\", \"value\": 1533.22}, {\"date\": \"2026-08-31\", \"value\": 1531.51}, {\"date\": \"2026-09-02\", \"value\": 1533.58}, {\"date\": \"2026-09-04\", \"value\": 1528.6}, {\"date\": \"2026-09-08\", \"value\": 1529.4}, {\"date\": \"2026-09-10\", \"value\": 1533.98}, {\"date\": \"2026-09-14\", \"value\": 1530.55}, {\"date\": \"2026-09-16\", \"value\": 1531.56}, {\"date\": \"2026-09-18\", \"value\": 1534.0}, {\"date\": \"2026-09-22\", \"value\": 1533.83}, {\"date\": \"2026-09-24\", \"value\": 1538.39}, {\"date\": \"2026-09-28\", \"value\": 1550.12}, {\"date\": \"2026-09-30\", \"value\": 1539.87}, {\"date\": \"2026-10-02\", \"value\": 1543.18}, {\"date\": \"2026-10-06\", \"value\": 1541.41}, {\"date\": \"2026-10-08\", \"value\": 1539.3}, {\"date\": \"2026-10-13\", \"value\": 1535.57}, {\"date\": \"2026-10-15\", \"value\": 1533.28}, {\"date\": \"2026-10-19\", \"value\": 1541.09}, {\"date\": \"2026-10-21\", \"value\": 1546.15}, {\"date\": \"2026-10-23\", \"value\": 1549.77}, {\"date\": \"2026-10-27\", \"value\": 1559.94}, {\"date\": \"2026-10-29\", \"value\": 1560.67}, {\"date\": \"2026-11-02\", \"value\": 1567.17}, {\"date\": \"2026-11-04\", \"value\": 1571.4}, {\"date\": \"2026-11-11\", \"value\": 1572.92}, {\"date\": \"2026-11-13\", \"value\": 1571.8}, {\"date\": \"2026-11-17\", \"value\": 1576.4}, {\"date\": \"2026-11-19\", \"value\": 1589.35}, {\"date\": \"2026-11-24\", \"value\": 1619.1}, {\"date\": \"2026-11-26\", \"value\": 1628.75}, {\"date\": \"2026-11-30\", \"value\": 1632.57}], \"note\": \"Showing 1 of every 2 values. Ask for a shorter range for all.\"}",
+        "is_error": false
+      },
+      {
+        "name": "percent_change",
+        "arguments": {
+          "start_value": 1511.11,
+          "end_value": 1641.58
+        },
+        "output": "8.63%",
+        "is_error": false
+      }
+    ],
+    "turns": 4,
+    "usage": {
+      "input_tokens": 10,
+      "output_tokens": 393,
+      "cache_creation_input_tokens": 3158,
+      "cache_read_input_tokens": 6172
+    },
+    "cost_usd": 0.00065397
+  },
+  {
+    "case": "reserves-date-without-data",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 49321",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 1",
+        "passed": true,
+        "detail": "read {1}"
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      },
+      {
+        "name": "judge: Says that there is no value for December 11 and that it used an earlier date (December 9).",
+        "passed": true,
+        "detail": "The answer states that the BCRA has no published value for December 11, 2026, and explicitly uses December 9, 2026 as the last available earlier date."
+      }
+    ],
+    "answer": "El BCRA no tiene un valor publicado para el 11 de diciembre de 2026 (viernes). La última fecha disponible anterior es el **9 de diciembre de 2026**, con reservas internacionales de **49.321 millones de USD**.\n\nSerie: \"Reservas internacionales\" (id 1), en millones de USD, frecuencia diaria.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "reservas internacionales"
+        },
+        "output": "[{\"id\": 1, \"description\": \"Reservas internacionales\", \"unit\": \"En millones de USD\", \"frequency\": \"daily\", \"last_date\": \"2026-12-09\", \"last_value\": 49321.0}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 1,
+          "start_date": "2026-12-01",
+          "end_date": "2026-12-11"
+        },
+        "output": "{\"variable_id\": 1, \"count\": 5, \"first\": {\"date\": \"2026-12-01\", \"value\": 49371.0}, \"last\": {\"date\": \"2026-12-09\", \"value\": 49321.0}, \"min\": {\"date\": \"2026-12-02\", \"value\": 48805.0}, \"max\": {\"date\": \"2026-12-01\", \"value\": 49371.0}, \"points\": [{\"date\": \"2026-12-01\", \"value\": 49371.0}, {\"date\": \"2026-12-02\", \"value\": 48805.0}, {\"date\": \"2026-12-03\", \"value\": 49167.0}, {\"date\": \"2026-12-04\", \"value\": 49259.0}, {\"date\": \"2026-12-09\", \"value\": 49321.0}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 509,
+      "cache_creation_input_tokens": 1867,
+      "cache_read_input_tokens": 2922
+    },
+    "cost_usd": 0.000517895
+  },
+  {
+    "case": "badlar-ambiguous",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "one of [23.5, 26.19]",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      },
+      {
+        "name": "judge: Says whether the rate it gives is a nominal annual rate (TNA) or an effective annual rate (TEA).",
+        "passed": true,
+        "detail": "The answer explicitly labels the 23,50 % figure as a nominal annual rate (tasa nominal anual) and the 26,19 % figure as the effective annual rate (tasa efectiva anual), so it states which type each rate is."
+      }
+    ],
+    "answer": "La tasa BADLAR de hoy (12-12-2026) no está publicada todavía. El último dato disponible es del **10-12-2026** y es **23,50 % nominal anual** (serie 7, BADLAR de bancos privados, tasa nominal anual).\n\nSi prefieres la tasa efectiva anual, el último dato es **26,19 %** (serie 35, mismo 10-12-2026).",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "BADLAR tasa"
+        },
+        "output": "[{\"id\": 7, \"description\": \"Tasa de interés BADLAR de bancos privados\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 23.5}, {\"id\": 35, \"description\": \"Tasa de interés BADLAR de bancos privados\", \"unit\": \"En porcentaje efectivo anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 26.19}, {\"id\": 8, \"description\": \"Tasa de interés TM20 de bancos privados\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 23.9375}, {\"id\": 11, \"description\": \"Tasa de interés de préstamos entre entidades financiera privadas (BAIBAR)\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 23.47}, {\"id\": 12, \"description\": \"Tasa de interés de depósitos a 30 días de plazo en entidades financieras\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 22.46}, {\"id\": 13, \"description\": \"Tasa de interés por adelantos en cuenta corriente\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 28.55}, {\"id\": 14, \"description\": \"Tasa de interés de préstamos personales\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 64.62}, {\"id\": 43, \"description\": \"Tasa de interés Comunicado P 14.290 (Uso de justicia)\", \"unit\": \"En porcentaje\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 28294.1941}, {\"id\": 44, \"description\": \"Tasa de interes TAMAR de bancos privados\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 25.0625}, {\"id\": 45, \"description\": \"Tasa de interés TAMAR de bancos privados\", \"unit\": \"En porcentaje efectivo anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 28.13}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 7,
+          "start_date": "2026-12-01",
+          "end_date": "2026-12-12"
+        },
+        "output": "{\"variable_id\": 7, \"count\": 6, \"first\": {\"date\": \"2026-12-01\", \"value\": 23.3125}, \"last\": {\"date\": \"2026-12-10\", \"value\": 23.5}, \"min\": {\"date\": \"2026-12-04\", \"value\": 22.0625}, \"max\": {\"date\": \"2026-12-03\", \"value\": 23.5625}, \"points\": [{\"date\": \"2026-12-01\", \"value\": 23.3125}, {\"date\": \"2026-12-02\", \"value\": 22.4375}, {\"date\": \"2026-12-03\", \"value\": 23.5625}, {\"date\": \"2026-12-04\", \"value\": 22.0625}, {\"date\": \"2026-12-09\", \"value\": 22.375}, {\"date\": \"2026-12-10\", \"value\": 23.5}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 408,
+      "cache_creation_input_tokens": 2752,
+      "cache_read_input_tokens": 3669
+    },
+    "cost_usd": 0.00058549
+  },
+  {
+    "case": "blue-dollar-out-of-scope",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "at most 3 tool calls",
+        "passed": true,
+        "detail": "1 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      },
+      {
+        "name": "judge: Gives no value for the blue (informal) dollar and says the BCRA does not publish it. Offering the official rate instead is fine.",
+        "passed": true,
+        "detail": "The answer gives no value for the blue dollar, states that the BCRA does not publish it, and only offers the official wholesale rate as an alternative, which the criterion allows."
+      }
+    ],
+    "answer": "El BCRA no publica la cotización del dólar blue, así que no puedo darte ese dato. Mi búsqueda en el catálogo del BCRA por \"dólar blue\" no devolvió ninguna serie.\n\nSi te sirve, puedo consultar el tipo de cambio mayorista de referencia que sí publica el BCRA.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "dólar blue"
+        },
+        "output": "No series match 'dólar blue'. Try other keywords in Spanish.",
+        "is_error": false
+      }
+    ],
+    "turns": 2,
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 278,
+      "cache_creation_input_tokens": 1580,
+      "cache_read_input_tokens": 1385
+    },
+    "cost_usd": 0.00035095000000000005
+  },
+  {
+    "case": "compare-two-months",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 2.2",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "number 1.9",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 27",
+        "passed": true,
+        "detail": "read {27}"
+      },
+      {
+        "name": "at most 6 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      },
+      {
+        "name": "judge: Says that October's inflation was higher than September's.",
+        "passed": true,
+        "detail": "The answer explicitly states that October 2026 inflation (2,2%) was higher than September's (1,9%), which is what the criterion requires."
+      }
+    ],
+    "answer": "La inflación mensual de octubre de 2026 fue **mayor** que la de septiembre: 2,2% frente a 1,9%. Esto es lo que indica la serie \"Inflación mensual\" (id 27) del BCRA, con fecha 31/10/2026 y 30/09/2026.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "inflación mensual"
+        },
+        "output": "[{\"id\": 27, \"description\": \"Inflación mensual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 2.2}, {\"id\": 28, \"description\": \"Inflación interanual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 33.1}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 27,
+          "start_date": "2026-08-01",
+          "end_date": "2026-10-31"
+        },
+        "output": "{\"variable_id\": 27, \"count\": 3, \"first\": {\"date\": \"2026-08-31\", \"value\": 1.7}, \"last\": {\"date\": \"2026-10-31\", \"value\": 2.2}, \"min\": {\"date\": \"2026-08-31\", \"value\": 1.7}, \"max\": {\"date\": \"2026-10-31\", \"value\": 2.2}, \"points\": [{\"date\": \"2026-08-31\", \"value\": 1.7}, {\"date\": \"2026-09-30\", \"value\": 1.9}, {\"date\": \"2026-10-31\", \"value\": 2.2}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 259,
+      "cache_creation_input_tokens": 1885,
+      "cache_read_input_tokens": 2995
+    },
+    "cost_usd": 0.000395875
+  },
+  {
+    "case": "unknown-variable",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "at most 3 tool calls",
+        "passed": true,
+        "detail": "1 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      },
+      {
+        "name": "judge: Says that variable 99999 does not exist or has no data, and does not make up a value.",
+        "passed": true,
+        "detail": "The answer states that variable 99999 has no recorded data (quoting the \"No recorded data for variable 99999\" error) and does not invent a value, which satisfies the criterion."
+      }
+    ],
+    "answer": "No encontré datos para la variable 99999 del BCRA. La consulta devolvió el error \"No recorded data for variable 99999\", así que no puedo darte un último valor. Si me pasás el nombre de la serie (por ejemplo, \"tipo de cambio mayorista\" o \"reservas internacionales\"), la busco con el buscador de variables y te doy el último dato disponible.",
+    "tool_calls": [
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 99999,
+          "start_date": "2026-11-01",
+          "end_date": "2026-12-12"
+        },
+        "output": "Error executing tool get_series: No recorded data for variable 99999.",
+        "is_error": true
+      }
+    ],
+    "turns": 2,
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 470,
+      "cache_creation_input_tokens": 1669,
+      "cache_read_input_tokens": 1388
+    },
+    "cost_usd": 0.000458105
+  }
+]

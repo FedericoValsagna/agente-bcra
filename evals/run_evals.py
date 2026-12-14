@@ -2,8 +2,8 @@
 
 The BCRA data comes from fixtures/ (recorded on 2026-12-12), so the expected
 numbers do not change from one day to the next. The Claude API is real, so
-each run costs money: about US$ 0.03 with Haiku (the default) and about US$ 1
-with Opus. The cost is printed at the end.
+each run costs money: US$ 0.004 with Haiku (the default, measured on
+2026-12-14); Opus costs 40 times more per token. The cost is printed at the end.
 
     python evals/run_evals.py                  # all cases, default model
     python evals/run_evals.py --model sonnet   # compare models
