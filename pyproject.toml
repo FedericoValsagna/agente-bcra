@@ -1,7 +1,7 @@
 [project]
 name = "agente-bcra"
 version = "0.1.0"
-description = "Agent that answers questions about Argentine economic data from the BCRA API, using Claude, tool use and MCP"
+description = "Agente que responde preguntas sobre datos económicos del BCRA con la API de Claude, tool use y MCP"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

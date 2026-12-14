@@ -1,24 +1,26 @@
 # agente-bcra
 
-Agent that answers questions about BCRA (Argentine central bank) statistics.
-Architecture and decisions: README.md and docs/adr/.
+Agente que responde preguntas sobre estadísticas del BCRA (Banco Central de la República Argentina).
+Arquitectura y decisiones: README.md y docs/adr/.
 
-## Layout
-- `src/agente_bcra/agent.py`: the tool-use loop (Claude Messages API). No MCP or BCRA code here.
-- `src/agente_bcra/server.py`: MCP server with the tools. Tool docstrings are the descriptions
-  Claude reads: change them with care, and run the evals after.
-- `src/agente_bcra/bcra.py`: BCRA API client, standard library only.
-- `evals/`: cases with known answers over `fixtures/` (data recorded 2026-12-12).
+## Estructura
+- `src/agente_bcra/agent.py`: el loop de tool use (Messages API de Claude). Acá no va código de MCP
+  ni del BCRA.
+- `src/agente_bcra/server.py`: servidor MCP con las herramientas. Los docstrings de las herramientas
+  son las descripciones que lee Claude: cambiarlos con cuidado y correr las evals después.
+- `src/agente_bcra/bcra.py`: cliente de la API del BCRA, solo con la biblioteca estándar.
+- `evals/`: casos con respuesta conocida sobre `fixtures/` (datos grabados el 2026-12-12).
 
-## Commands
-- `pytest`: unit tests, no API key needed. Must pass before every commit.
+## Comandos
+- `pytest`: tests unitarios, sin API key. Tienen que pasar antes de cada commit.
 - `ruff check . && ruff format .`
-- `python evals/run_evals.py`: real Claude API, costs money. Run it after changing the
-  system prompt, a tool description or the loop, and compare with the last file in
-  `evals/results/`.
+- `python evals/run_evals.py`: usa la API real de Claude y cuesta plata. Correrlo después de cambiar
+  el system prompt, la descripción de una herramienta o el loop, y comparar con el último archivo
+  de `evals/results/`.
 
-## Rules
-- Arithmetic belongs in tools, not in the model's answer (ADR 3).
-- Never hardcode a BCRA value outside `fixtures/` and `evals/cases.json`.
-- Tool failures the model can fix (bad date, unknown id) raise `ToolError` with a message
-  that says how to fix them.
+## Reglas
+- Las cuentas van en herramientas, no en la respuesta del modelo (ADR 3).
+- Nunca escribir un valor del BCRA a mano fuera de `fixtures/` y `evals/cases.json`.
+- Las fallas que el modelo puede corregir (fecha mal escrita, id inexistente) lanzan `ToolError`
+  con un mensaje que dice cómo corregirlas.
+- El código, los nombres y los comentarios van en inglés; la documentación, en español.

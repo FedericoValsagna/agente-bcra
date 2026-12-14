@@ -1,87 +1,91 @@
 # agente-bcra
 
-An agent that answers questions about Argentine economic data (exchange rates,
-inflation, reserves, interest rates) with live data from the public API of the
-BCRA, Argentina's central bank.
+Un agente que responde preguntas sobre datos económicos de Argentina (tipo de
+cambio, inflación, reservas, tasas de interés) con datos en vivo de la API
+pública del BCRA, el Banco Central de la República Argentina.
 
-For example, to answer "¿Cuánto subió el dólar minorista entre el 1 de julio y
-el 1 de diciembre?" the agent has to find the retail dollar among ~4,000 series
-(`search_variables`), read it between those dates (`get_series`) and compute
-the change (`percent_change`).
+Por ejemplo, para responder "¿Cuánto subió el dólar minorista entre el 1 de
+julio y el 1 de diciembre?", el agente tiene que encontrar el dólar minorista
+entre unas 4.000 series (`search_variables`), leerlo entre esas dos fechas
+(`get_series`) y calcular la variación (`percent_change`).
 
-It is a small project to learn how to build an agent properly: a tool-use loop
-on the Claude API, tools served over MCP, and evals that say whether a change
-made it better or worse.
+Es un proyecto chico para aprender a armar un agente bien hecho: un loop de tool
+use sobre la API de Claude, herramientas servidas por MCP y evals que muestran si
+un cambio lo mejoró o lo empeoró.
 
-## How it works
+## Cómo funciona
 
 ```
- question ──> agent.py ──────────────> Claude API (claude-opus-5-5)
-               │  tool-use loop          asks for tools / answers
+ pregunta ──> agent.py ──────────────> API de Claude (claude-opus-5-5)
+               │  loop de tool use       pide herramientas / responde
                │
-               └── MCP client ──stdio──> server.py (MCP server) ──> BCRA API
-                                          search_variables
-                                          get_series
-                                          percent_change
+               └── cliente MCP ──stdio──> server.py (servidor MCP) ──> API del BCRA
+                                           search_variables
+                                           get_series
+                                           percent_change
 ```
 
-- **`agent.py`**: the loop. It sends the question and the tool list to Claude,
-  runs the tools Claude asks for (in parallel when it asks for several), sends
-  the results back, and stops when Claude answers. It counts tokens and cost,
-  turns tool failures into error results Claude can read, and stops after 8
-  model calls so it never loops forever.
-- **`server.py`**: an MCP server with three tools. The agent starts it as a
-  subprocess, but it also works on its own from Claude Code or Claude Desktop.
-- **`bcra.py`**: the BCRA API client, standard library only. It can read
-  recorded responses (`fixtures/`) instead of the network.
-- **`evals/`**: 9 questions with known answers, graded by code and, for what
-  code cannot check, by a small LLM judge (`grading.py`).
+- **`agent.py`**: el loop. Le manda a Claude la pregunta y la lista de
+  herramientas, ejecuta las herramientas que Claude pide (en paralelo cuando
+  pide varias), le devuelve los resultados y termina cuando Claude responde.
+  Cuenta tokens y costo, convierte las fallas de las herramientas en errores que
+  Claude puede leer y corta a las 8 llamadas al modelo para no quedar en un
+  loop infinito.
+- **`server.py`**: un servidor MCP con tres herramientas. El agente lo levanta
+  como subproceso, pero también funciona solo desde Claude Code o Claude Desktop.
+- **`bcra.py`**: el cliente de la API del BCRA, solo con la biblioteca estándar.
+  Puede leer respuestas grabadas (`fixtures/`) en lugar de ir a la red.
+- **`evals/`**: 9 preguntas con respuesta conocida. Las corrige código y, lo que
+  el código no puede corregir, un modelo chico que hace de juez (`grading.py`).
 
-Why these choices: [docs/adr](docs/adr).
+Por qué se eligió cada cosa: [docs/adr](docs/adr).
 
-## Run it
+## Cómo correrlo
 
-Python 3.11 or later.
+Python 3.11 o superior.
 
 ```bash
 pip install -e ".[dev]"
-ant auth login        # or set ANTHROPIC_API_KEY
+ant auth login        # o definir ANTHROPIC_API_KEY
 agente-bcra "¿A cuánto cerró ayer el dólar mayorista?"
-agente-bcra --trace "¿Cuál fue la inflación de octubre?"   # shows each tool call
+agente-bcra --trace "¿Cuál fue la inflación de octubre?"   # muestra cada llamada a herramientas
 ```
 
-### Use the tools from Claude Code (MCP)
+### Usar las herramientas desde Claude Code (MCP)
 
 ```bash
 claude mcp add bcra -- python -m agente_bcra.server
 ```
 
-## Tests and evals
+## Tests y evals
 
 ```bash
-pytest          # 24 tests, no API key needed: the Claude API is faked
-python evals/run_evals.py                          # all cases, real Claude API
-python evals/run_evals.py --case badlar-ambiguous --repeat 5   # how stable is one case?
+pytest          # 24 tests, sin API key: la API de Claude está simulada
+python evals/run_evals.py                          # todos los casos, con la API real de Claude
+python evals/run_evals.py --case badlar-ambiguous --repeat 5   # ¿qué tan estable es un caso?
 ```
 
-The tests check the BCRA client, the MCP tools (through a real MCP client
-connected in-process) and the agent loop (with a scripted fake model): tool
-results go back with the right ids, parallel calls come back in one message,
-a crashing tool does not crash the agent, the turn limit holds, cost adds up.
+Los tests prueban el cliente del BCRA, las herramientas MCP (a través de un
+cliente MCP real conectado en el mismo proceso) y el loop del agente (con un
+modelo simulado que sigue un guion): que los resultados vuelvan con los ids
+correctos, que las llamadas en paralelo vuelvan en un solo mensaje, que una
+herramienta que se cae no tire abajo al agente, que se respete el límite de
+llamadas y que el costo sume bien.
 
-The evals run the real model against BCRA data recorded on 2026-12-12, so the
-expected numbers never change. Each case checks the answer and also *how* it
-got there: did it read the right series, did it use `percent_change` instead of
-doing math in its head, how many tool calls it took. They include questions
-the agent should not answer with a number: the informal "blue" dollar rate
-(the BCRA does not publish it) and a series that does not exist. Every run saves
-the answers and every tool call in `evals/results/`.
+Las evals corren el modelo real contra datos del BCRA grabados el 2026-12-12,
+así que los números esperados no cambian. Cada caso revisa la respuesta y
+también *cómo* se llegó a ella: si leyó la serie correcta, si usó
+`percent_change` en lugar de hacer la cuenta de cabeza y cuántas llamadas a
+herramientas hizo. Incluyen preguntas que el agente no debería contestar con un
+número: el dólar blue (el BCRA no lo publica) y una serie que no existe. Cada
+corrida guarda las respuestas y todas las llamadas en `evals/results/`.
 
-<!-- Add the results table here after the first run: pass rate, cost per question. -->
+<!-- Agregar acá la tabla de resultados después de la primera corrida: porcentaje de aciertos y costo por pregunta. -->
 
-## Limitations
+## Limitaciones
 
-- Only the BCRA "Monetarias" API (the same series as the BCRA's main statistics page).
-- `search_variables` is keyword search. It is enough for ~4,000 series with
-  descriptive names; for more, embeddings would be the next step.
-- One question at a time: there is no conversation memory.
+- Solo usa la API "Monetarias" del BCRA (las mismas series que la página de
+  principales variables).
+- `search_variables` busca por palabras clave. Alcanza para unas 4.000 series
+  con nombres descriptivos; con más, el paso siguiente serían embeddings.
+- Una pregunta por vez: no tiene memoria de conversación.
