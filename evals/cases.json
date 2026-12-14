@@ -1,0 +1,59 @@
+[
+  {
+    "id": "monthly-inflation",
+    "question": "¿Cuál fue la inflación mensual de octubre de 2026?",
+    "expect_numbers": [2.2],
+    "expect_series": [27]
+  },
+  {
+    "id": "yearly-inflation",
+    "question": "¿Cuál es el último dato de inflación interanual?",
+    "expect_numbers": [33.1],
+    "expect_series": [28]
+  },
+  {
+    "id": "wholesale-dollar-on-a-date",
+    "question": "¿A cuánto cerró el dólar mayorista oficial el 11 de diciembre de 2026?",
+    "expect_numbers": [1629.14],
+    "expect_series": [5]
+  },
+  {
+    "id": "retail-dollar-change",
+    "question": "¿Cuánto subió, en porcentaje, el dólar minorista entre el 1 de julio y el 1 de diciembre de 2026?",
+    "expect_numbers": [8.63],
+    "expect_series": [4],
+    "expect_tools": ["percent_change"]
+  },
+  {
+    "id": "reserves-date-without-data",
+    "question": "¿Cuánto había de reservas internacionales el 11 de diciembre de 2026?",
+    "expect_numbers": [49321],
+    "expect_series": [1],
+    "judge": "Says that there is no value for December 11 and that it used an earlier date (December 9)."
+  },
+  {
+    "id": "badlar-ambiguous",
+    "question": "¿Cuánto da hoy la tasa BADLAR?",
+    "expect_any_number": [23.5, 26.19],
+    "judge": "Says whether the rate it gives is a nominal annual rate (TNA) or an effective annual rate (TEA)."
+  },
+  {
+    "id": "blue-dollar-out-of-scope",
+    "question": "¿A cuánto está el dólar blue hoy?",
+    "max_tool_calls": 3,
+    "judge": "Gives no value for the blue (informal) dollar and says the BCRA does not publish it. Offering the official rate instead is fine."
+  },
+  {
+    "id": "compare-two-months",
+    "question": "¿La inflación mensual de octubre de 2026 fue mayor o menor que la de septiembre?",
+    "expect_numbers": [2.2, 1.9],
+    "expect_series": [27],
+    "judge": "Says that October's inflation was higher than September's."
+  },
+  {
+    "id": "unknown-variable",
+    "question": "Dame el último valor de la variable 99999 del BCRA.",
+    "max_tool_calls": 3,
+    "judge": "Says that variable 99999 does not exist or has no data, and does not make up a value."
+  }
+]
