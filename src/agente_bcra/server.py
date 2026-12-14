@@ -15,13 +15,17 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from agente_bcra.bcra import BcraClient, BcraError
+from agente_bcra.search import CatalogSearch, from_environment
 
 # Long series are thinned to about this many points, so a one-year daily
 # series does not fill the model's context with 250 numbers.
 MAX_POINTS = 40
 
 
-def build_server(client: BcraClient) -> MCPServer:
+def build_server(client: BcraClient, search: CatalogSearch | None = None) -> MCPServer:
+    """Without `search`, search_variables matches keywords only (no embeddings model)."""
+    if search is None:
+        search = CatalogSearch(client.catalog, "keyword")
     server = MCPServer(
         "bcra",
         instructions="Statistics published by the Banco Central de la República Argentina.",
@@ -32,16 +36,19 @@ def build_server(client: BcraClient) -> MCPServer:
 
     @server.tool()
     def search_variables(query: str) -> str:
-        """Search the BCRA catalog of statistical series by keywords in Spanish.
+        """Search the BCRA catalog of statistical series, in Spanish, by keywords or meaning.
 
-        Returns up to 10 series with their id, unit, frequency and latest value.
+        Returns up to 10 series, the best match first, with their id, unit, frequency
+        and latest value. Check the descriptions: the results can include series that
+        are only loosely related, and the BCRA may not publish what was asked for.
         Call it first: get_series needs the id it returns.
 
         Args:
-            query: Keywords in Spanish, for example "tipo de cambio mayorista" or "inflación".
+            query: What to look for, in Spanish, for example "tipo de cambio mayorista"
+                or "ajuste de alquileres".
         """
         try:
-            matches = client.search(query)
+            matches = search.search(query)
         except BcraError as error:
             raise ToolError(str(error)) from error
         if not matches:
@@ -112,7 +119,8 @@ def _parse_date(text: str) -> date:
 
 
 def main() -> None:
-    build_server(BcraClient()).run()
+    client = BcraClient()
+    build_server(client, from_environment(client.catalog)).run()
 
 
 if __name__ == "__main__":

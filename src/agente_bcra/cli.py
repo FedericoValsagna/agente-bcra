@@ -10,8 +10,10 @@ import sys
 import anthropic
 
 from agente_bcra.agent import AgentResult, run_agent
+from agente_bcra.bcra import BcraClient
 from agente_bcra.mcp_tools import open_tools
 from agente_bcra.models import ENV_VAR, MODELS, Model, resolve
+from agente_bcra.search import from_environment
 
 
 async def ask(question: str, model: Model) -> AgentResult:
@@ -40,6 +42,16 @@ def explain(error: Exception) -> str | None:
     return None
 
 
+def build_index() -> None:
+    client = BcraClient()
+    search = from_environment(client.catalog)
+    if search.mode == "keyword":
+        sys.exit("AGENTE_BCRA_SEARCH is 'keyword': there is nothing to index.")
+    print(f"Embedding {len(client.catalog())} series...", file=sys.stderr)
+    search.similarities("")  # embeds the catalog and stores the vectors on disk
+    print("Done.", file=sys.stderr)
+
+
 def add_model_option(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--model",
@@ -50,10 +62,21 @@ def add_model_option(parser: argparse.ArgumentParser) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ask about BCRA statistics.")
-    parser.add_argument("question")
+    parser.add_argument("question", nargs="?")
     parser.add_argument("--trace", action="store_true", help="show every tool call")
+    parser.add_argument(
+        "--index",
+        action="store_true",
+        help="embed the whole catalog now (about a minute), so the first search is fast",
+    )
     add_model_option(parser)
     args = parser.parse_args()
+
+    if args.index:
+        build_index()
+        return
+    if not args.question:
+        parser.error("a question is required (or --index)")
 
     try:
         result = asyncio.run(ask(args.question, resolve(args.model)))

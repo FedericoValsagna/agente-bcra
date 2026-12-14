@@ -34,6 +34,23 @@ def test_search_variables(bcra):
     assert json.loads(text)[0]["id"] == 1
 
 
+def test_search_variables_by_meaning(bcra):
+    from test_search import FakeEmbedder
+
+    from agente_bcra.search import CatalogSearch
+
+    async def go():
+        search = CatalogSearch(bcra.catalog, "hybrid", FakeEmbedder())
+        async with Client(build_server(bcra, search)) as client:
+            return await McpTools(client).call(
+                "search_variables", {"query": "ajuste de alquileres"}
+            )
+
+    text, is_error = asyncio.run(go())
+    assert not is_error
+    assert json.loads(text)[0]["id"] == 40
+
+
 def test_get_series_gives_exact_first_and_last(bcra):
     text, is_error = call(
         bcra, "get_series", {"variable_id": 4, "start_date": "2026-07-01", "end_date": "2026-12-01"}

@@ -1,0 +1,59 @@
+[
+  {
+    "case": "band-ceiling-other-words",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 1990.51",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 1188",
+        "passed": true,
+        "detail": "read {1188}"
+      },
+      {
+        "name": "at most 3 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El techo de la banda cambiaria el 1 de diciembre de 2026 era de **1.990,51 pesos por dólar estadounidense**.\n\nFuente: serie \"Régimen de bandas cambiarias. Límite superior\" (id 1188) de la BCRA, con valor publicado para esa fecha.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "techo banda cambiaria tipo de cambio"
+        },
+        "output": "[{\"id\": 4, \"description\": \"Tipo de cambio minorista (promedio vendedor)\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1654.49}, {\"id\": 5, \"description\": \"Tipo de cambio mayorista de referencia\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1629.1393}, {\"id\": 1187, \"description\": \"Régimen de bandas cambiarias. Límite inferior\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 691.46}, {\"id\": 1188, \"description\": \"Régimen de bandas cambiarias. Límite superior\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 2008.76}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 1188,
+          "start_date": "2026-11-25",
+          "end_date": "2026-12-01"
+        },
+        "output": "{\"variable_id\": 1188, \"count\": 5, \"first\": {\"date\": \"2026-11-25\", \"value\": 1982.89}, \"last\": {\"date\": \"2026-12-01\", \"value\": 1990.51}, \"min\": {\"date\": \"2026-11-25\", \"value\": 1982.89}, \"max\": {\"date\": \"2026-12-01\", \"value\": 1990.51}, \"points\": [{\"date\": \"2026-11-25\", \"value\": 1982.89}, {\"date\": \"2026-11-26\", \"value\": 1984.13}, {\"date\": \"2026-11-27\", \"value\": 1985.38}, {\"date\": \"2026-11-30\", \"value\": 1989.12}, {\"date\": \"2026-12-01\", \"value\": 1990.51}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 311,
+      "cache_creation_input_tokens": 803,
+      "cache_read_input_tokens": 4845
+    },
+    "cost_usd": 0.000305125
+  }
+]

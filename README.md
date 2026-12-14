@@ -10,8 +10,8 @@ entre unas 4.000 series (`search_variables`), leerlo entre esas dos fechas
 (`get_series`) y calcular la variación (`percent_change`).
 
 Es un proyecto chico para aprender a armar un agente bien hecho: un loop de tool
-use sobre la API de Claude, herramientas servidas por MCP y evals que muestran si
-un cambio lo mejoró o lo empeoró.
+use sobre la API de Claude, herramientas servidas por MCP, búsqueda semántica con
+embeddings y evals que muestran si un cambio lo mejoró o lo empeoró.
 
 ## Cómo funciona
 
@@ -20,9 +20,9 @@ un cambio lo mejoró o lo empeoró.
                │  loop de tool use       pide herramientas / responde
                │
                └── cliente MCP ──stdio──> server.py (servidor MCP) ──> API del BCRA
-                                           search_variables
-                                           get_series
-                                           percent_change
+                                           search_variables ──> search.py
+                                           get_series            palabras + embeddings
+                                           percent_change        (modelo local)
 ```
 
 - **`agent.py`**: el loop. Le manda a Claude la pregunta y la lista de
@@ -33,10 +33,16 @@ un cambio lo mejoró o lo empeoró.
   loop infinito.
 - **`server.py`**: un servidor MCP con tres herramientas. El agente lo levanta
   como subproceso, pero también funciona solo desde Claude Code o Claude Desktop.
+- **`search.py`**: encuentra las series que corresponden a una consulta. Combina
+  dos rankings: uno por palabras clave y otro por significado, comparando
+  embeddings de un modelo local (multilingual-e5-large). Así, "ajuste de
+  alquileres" encuentra el "Índice para Contratos de Locación" aunque no comparta
+  ninguna palabra. Los vectores del catálogo se guardan en disco.
 - **`bcra.py`**: el cliente de la API del BCRA, solo con la biblioteca estándar.
   Puede leer respuestas grabadas (`fixtures/`) en lugar de ir a la red.
-- **`evals/`**: 9 preguntas con respuesta conocida. Las corrige código y, lo que
+- **`evals/`**: 11 preguntas con respuesta conocida. Las corrige código y, lo que
   el código no puede corregir, un modelo chico que hace de juez (`grading.py`).
+  Aparte, `retrieval.py` mide solo la búsqueda, sin llamar a Claude.
 
 Por qué se eligió cada cosa: [docs/adr](docs/adr).
 
@@ -50,6 +56,20 @@ ant auth login        # o definir ANTHROPIC_API_KEY
 agente-bcra "¿A cuánto cerró ayer el dólar mayorista?"
 agente-bcra --trace "¿Cuál fue la inflación de octubre?"   # muestra cada llamada a herramientas
 ```
+
+La primera búsqueda descarga el modelo de embeddings (2,2 GB, una sola vez) y
+embebe las ~4.000 series del catálogo (más de un minuto, también una sola vez).
+Para hacerlo por adelantado:
+
+```bash
+agente-bcra --index
+```
+
+### Elegir la búsqueda
+
+`AGENTE_BCRA_SEARCH` elige cómo busca `search_variables`: `hybrid` (por
+defecto), `semantic` o `keyword`. Con `keyword` no se descarga ni se carga el
+modelo. Por qué híbrida y por qué este modelo: [ADR 4](docs/adr/0004-busqueda-semantica.md).
 
 ### Elegir el modelo
 
@@ -78,14 +98,15 @@ claude mcp add bcra -- python -m agente_bcra.server
 ## Tests y evals
 
 ```bash
-pytest          # 28 tests, gratis: la API de Claude está simulada
+pytest          # 38 tests, gratis: la API de Claude y el modelo de embeddings están simulados
+python evals/retrieval.py                          # solo la búsqueda, gratis: compara los 3 modos
 python evals/run_evals.py                          # todos los casos, con la API real de Claude (pago)
 python evals/run_evals.py --model opus             # los mismos casos con otro modelo
 python evals/run_evals.py --case badlar-ambiguous --repeat 5   # ¿qué tan estable es un caso?
 ```
 
-Las evals usan la API real, así que cada corrida se paga: con Haiku, las 9
-preguntas cuestan entre US$ 0,002 y 0,004 (sin contar el juez). Opus cuesta 40
+Las evals usan la API real, así que cada corrida se paga: con Haiku, las 11
+preguntas cuestan entre US$ 0,004 y 0,007 (sin contar el juez). Opus cuesta 40
 veces más por token. El costo se muestra al final.
 
 Los tests prueban el cliente del BCRA, las herramientas MCP (a través de un
@@ -109,6 +130,8 @@ corrida guarda las respuestas y todas las llamadas en `evals/results/`.
 |---|---|---|---|---|
 | 2026-12-14 | Haiku 5.5 | 8/9 | US$ 0,0041 | 1 a 3 |
 | 2026-12-14 | Haiku 5.5 | **9/9** | US$ 0,0022 | 1 a 3 |
+| 2026-12-14 | Haiku 5.5 + búsqueda híbrida | 9/11 | US$ 0,0071 | 1 a 5 |
+| 2026-12-14 | Haiku 5.5 + búsqueda híbrida | **11/11** | US$ 0,0044 | 1 a 3 |
 
 Con Haiku pasan todos los casos, por menos de un centavo de dólar las 9
 preguntas, así que no hace falta un modelo más grande. La segunda corrida costó
@@ -121,10 +144,29 @@ además una llamada a `get_series` que no hacía falta. Se corrigió el caso par
 que revise el número y la cantidad de llamadas, no un camino fijo. El detalle de
 la corrida está en [`evals/results/`](evals/results).
 
+### Búsqueda semántica
+
+Con la búsqueda semántica se sumaron dos casos donde la pregunta no comparte
+palabras con la serie ("el índice que se usa para actualizar los alquileres",
+"el techo de la banda del dólar"). En la primera corrida fallaron por errores de
+los casos, no de la búsqueda: Claude encontró la serie en la primera llamada,
+pero no había datos grabados de esas series y el catálogo las fechaba después del
+"hoy" de las evals (el BCRA las publica por adelantado). Se grabaron las series y
+las preguntas pasaron a pedir una fecha pasada.
+
+Medida sola, la búsqueda mejoró: con 22 consultas escritas como las haría una
+persona, la serie correcta queda entre las 3 primeras en 19 casos, contra 15 con
+palabras clave (`evals/retrieval.py`). Pero los dos casos nuevos del agente
+**también pasan con búsqueda por palabras**, porque Claude reescribe la consulta
+con la jerga del BCRA antes de buscar. Detalle y comparación de modelos en el
+[ADR 4](docs/adr/0004-busqueda-semantica.md).
+
 ## Limitaciones
 
 - Solo usa la API "Monetarias" del BCRA (las mismas series que la página de
   principales variables).
-- `search_variables` busca por palabras clave. Alcanza para unas 4.000 series
-  con nombres descriptivos; con más, el paso siguiente serían embeddings.
+- La búsqueda devuelve siempre las 10 series más parecidas, aunque ninguna sea
+  lo que se preguntó: decidir si sirven queda a cargo de Claude.
+- Las consultas de `evals/retrieval_cases.json` son 22 y las escribió una sola
+  persona: alcanzan para comparar modelos, no para medir con precisión.
 - Una pregunta por vez: no tiene memoria de conversación.

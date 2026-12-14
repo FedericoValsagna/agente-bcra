@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,7 +20,6 @@ BASE_URL = "https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias"
 TIMEOUT_SECONDS = 15
 USER_AGENT = "agente-bcra/0.1"
 FREQUENCIES = {"D": "daily", "M": "monthly"}
-STOPWORDS = {"del", "los", "las", "por", "para", "con", "que", "una", "uno"}
 
 
 class BcraError(Exception):
@@ -60,20 +58,6 @@ class BcraClient:
                 rows = self._fetch_catalog()
             self._catalog = [_to_variable(row) for row in rows]
         return self._catalog
-
-    def search(self, text: str, limit: int = 10) -> list[Variable]:
-        """Series whose description contains the most words of `text` (accents ignored)."""
-        words = [w for w in _normalize(text).split() if len(w) >= 3 and w not in STOPWORDS]
-        if not words:
-            return []
-        scored = []
-        for variable in self.catalog():
-            description = _normalize(variable.description)
-            hits = sum(1 for word in words if word in description)
-            if hits:
-                scored.append((hits, variable))
-        scored.sort(key=lambda pair: (-pair[0], pair[1].id))
-        return [variable for _, variable in scored[:limit]]
 
     def series(self, variable_id: int, start: date, end: date) -> list[Point]:
         """Values of one series between two dates (inclusive), oldest first."""
@@ -140,9 +124,3 @@ def _to_variable(row: dict) -> Variable:
         last_date=row["ultFechaInformada"],
         last_value=row["ultValorInformado"],
     )
-
-
-def _normalize(text: str) -> str:
-    """Lowercase and without accents, so "inflacion" matches "Inflación"."""
-    decomposed = unicodedata.normalize("NFKD", text.lower())
-    return "".join(c for c in decomposed if not unicodedata.combining(c))

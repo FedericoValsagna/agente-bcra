@@ -5,17 +5,8 @@ import pytest
 from agente_bcra.bcra import BcraError
 
 
-def test_search_puts_the_best_match_first(bcra):
-    assert bcra.search("tipo de cambio mayorista")[0].id == 5
-
-
-def test_search_ignores_accents(bcra):
-    ids = [v.id for v in bcra.search("inflacion mensual")]
-    assert ids[0] == 27
-
-
-def test_search_without_useful_words_returns_nothing(bcra):
-    assert bcra.search("de la") == []
+def test_catalog_descriptions_have_no_padding(bcra):
+    assert all(v.description == v.description.strip() for v in bcra.catalog())
 
 
 def test_series_is_filtered_by_date_and_sorted(bcra):

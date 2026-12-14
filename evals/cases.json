@@ -52,6 +52,22 @@
     "judge": "Says that October's inflation was higher than September's."
   },
   {
+    "id": "rent-index-other-words",
+    "question": "¿Cuánto valía el 1 de diciembre de 2026 el índice que se usa para actualizar los alquileres?",
+    "expect_numbers": [37.9],
+    "expect_series": [40],
+    "max_tool_calls": 3,
+    "note": "The series is called 'Índice para Contratos de Locación': none of the question's words is in it. Added with the semantic search (ADR 4). Asks for a past date because the BCRA publishes this series days ahead."
+  },
+  {
+    "id": "band-ceiling-other-words",
+    "question": "¿Cuál era el techo de la banda del dólar el 1 de diciembre de 2026?",
+    "expect_numbers": [1990.51],
+    "expect_series": [1188],
+    "max_tool_calls": 3,
+    "note": "The series is 'Régimen de bandas cambiarias. Límite superior': 'techo' is not in it. Added with the semantic search (ADR 4). Asks for a past date because the BCRA publishes this series days ahead."
+  },
+  {
     "id": "unknown-variable",
     "question": "Dame el último valor de la variable 99999 del BCRA.",
     "max_tool_calls": 3,

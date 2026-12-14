@@ -1,0 +1,59 @@
+[
+  {
+    "case": "rent-index-other-words",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 37.9",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 40",
+        "passed": true,
+        "detail": "read {40}"
+      },
+      {
+        "name": "at most 3 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El índice que se usa para actualizar los alquileres es el **ICL (Índice para Contratos de Locación, base 30.6.20=1)**, serie 40 del BCRA.\n\nEl 1 de diciembre de 2026 valía **37,90** (índice base 30.6.20=1). Ese día es un martes hábil, así que no hubo que usar una fecha anterior.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "ICL Índice de Contratos de Locación"
+        },
+        "output": "[{\"id\": 40, \"description\": \"Índice para Contratos de Locación (base 30.6.20=1)\", \"unit\": \"Índice base 30.6.20=1\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 38.22}, {\"id\": 29, \"description\": \"Mediana de la variación interanual próximos 12 meses del índice de precios al consumidor del relevamiento de expectativas de mercado\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-11-30\", \"last_value\": 23.5}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 40,
+          "start_date": "2026-11-25",
+          "end_date": "2026-12-01"
+        },
+        "output": "{\"variable_id\": 40, \"count\": 7, \"first\": {\"date\": \"2026-11-25\", \"value\": 37.75}, \"last\": {\"date\": \"2026-12-01\", \"value\": 37.9}, \"min\": {\"date\": \"2026-11-25\", \"value\": 37.75}, \"max\": {\"date\": \"2026-12-01\", \"value\": 37.9}, \"points\": [{\"date\": \"2026-11-25\", \"value\": 37.75}, {\"date\": \"2026-11-26\", \"value\": 37.77}, {\"date\": \"2026-11-27\", \"value\": 37.8}, {\"date\": \"2026-11-28\", \"value\": 37.82}, {\"date\": \"2026-11-29\", \"value\": 37.85}, {\"date\": \"2026-11-30\", \"value\": 37.87}, {\"date\": \"2026-12-01\", \"value\": 37.9}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 337,
+      "cache_creation_input_tokens": 677,
+      "cache_read_input_tokens": 4715
+    },
+    "cost_usd": 0.000301075
+  }
+]

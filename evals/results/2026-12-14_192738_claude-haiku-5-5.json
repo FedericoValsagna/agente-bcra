@@ -1,0 +1,59 @@
+[
+  {
+    "case": "rent-index-other-words",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 37.9",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 40",
+        "passed": true,
+        "detail": "read {40}"
+      },
+      {
+        "name": "at most 3 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El índice que se usa para actualizar los alquileres es el **ICL (Índice para Contratos de Locación)**, serie BCRA id 40, con base 30.6.20 = 1.\n\nEl 1 de diciembre de 2026 el valor fue **37,90** (índice, base 30.6.20 = 1).",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "índice para ajuste de alquileres ICL contratos de locación"
+        },
+        "output": "[{\"id\": 40, \"description\": \"Índice para Contratos de Locación (base 30.6.20=1)\", \"unit\": \"Índice base 30.6.20=1\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 38.22}, {\"id\": 29, \"description\": \"Mediana de la variación interanual próximos 12 meses del índice de precios al consumidor del relevamiento de expectativas de mercado\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-11-30\", \"last_value\": 23.5}, {\"id\": 11, \"description\": \"Tasa de interés de préstamos entre entidades financiera privadas (BAIBAR)\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 23.47}, {\"id\": 35, \"description\": \"Tasa de interés BADLAR de bancos privados\", \"unit\": \"En porcentaje efectivo anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 26.19}, {\"id\": 7, \"description\": \"Tasa de interés BADLAR de bancos privados\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 23.5}, {\"id\": 30, \"description\": \"Coeficiente de estabilización de referencia (base 2.2.02=1)\", \"unit\": \"Índice base 2.2.02=1\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 889.2033353087}, {\"id\": 14, \"description\": \"Tasa de interés de préstamos personales\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 64.62}, {\"id\": 44, \"description\": \"Tasa de interes TAMAR de bancos privados\", \"unit\": \"En porcentaje nominal anual\", \"frequency\": \"daily\", \"last_date\": \"2026-12-10\", \"last_value\": 25.0625}, {\"id\": 27, \"description\": \"Inflación mensual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 2.2}, {\"id\": 28, \"description\": \"Inflación interanual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 33.1}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 40,
+          "start_date": "2026-11-27",
+          "end_date": "2026-12-01"
+        },
+        "output": "{\"variable_id\": 40, \"count\": 5, \"first\": {\"date\": \"2026-11-27\", \"value\": 37.8}, \"last\": {\"date\": \"2026-12-01\", \"value\": 37.9}, \"min\": {\"date\": \"2026-11-27\", \"value\": 37.8}, \"max\": {\"date\": \"2026-12-01\", \"value\": 37.9}, \"points\": [{\"date\": \"2026-11-27\", \"value\": 37.8}, {\"date\": \"2026-11-28\", \"value\": 37.82}, {\"date\": \"2026-11-29\", \"value\": 37.85}, {\"date\": \"2026-11-30\", \"value\": 37.87}, {\"date\": \"2026-12-01\", \"value\": 37.9}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 324,
+      "cache_creation_input_tokens": 2749,
+      "cache_read_input_tokens": 3887
+    },
+    "cost_usd": 0.000545295
+  }
+]

@@ -1,0 +1,59 @@
+[
+  {
+    "case": "band-ceiling-other-words",
+    "model": "claude-haiku-5-5",
+    "attempt": 1,
+    "passed": true,
+    "checks": [
+      {
+        "name": "number 1990.51",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "read series 1188",
+        "passed": true,
+        "detail": "read {1188}"
+      },
+      {
+        "name": "at most 3 tool calls",
+        "passed": true,
+        "detail": "2 calls"
+      },
+      {
+        "name": "finished normally",
+        "passed": true,
+        "detail": "end_turn"
+      }
+    ],
+    "answer": "El techo de la banda cambiaria el 1 de diciembre de 2026 era de **1.990,51 pesos por dólar estadounidense**.\n\nFuente: serie 1188, \"Régimen de bandas cambiarias. Límite superior\", con datos diarios del BCRA. La fecha coincide con un día hábil, así que no fue necesario usar una fecha anterior.",
+    "tool_calls": [
+      {
+        "name": "search_variables",
+        "arguments": {
+          "query": "techo de la banda cambiaria"
+        },
+        "output": "[{\"id\": 1187, \"description\": \"Régimen de bandas cambiarias. Límite inferior\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 691.46}, {\"id\": 1188, \"description\": \"Régimen de bandas cambiarias. Límite superior\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 2008.76}, {\"id\": 15, \"description\": \"Base monetaria\", \"unit\": \"En millones de ARS\", \"frequency\": \"daily\", \"last_date\": \"2026-12-09\", \"last_value\": 50030927.0}, {\"id\": 16, \"description\": \"Circulación monetaria\", \"unit\": \"En millones de ARS\", \"frequency\": \"daily\", \"last_date\": \"2026-12-09\", \"last_value\": 31004407.0}, {\"id\": 1, \"description\": \"Reservas internacionales\", \"unit\": \"En millones de USD\", \"frequency\": \"daily\", \"last_date\": \"2026-12-09\", \"last_value\": 49321.0}, {\"id\": 5, \"description\": \"Tipo de cambio mayorista de referencia\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1629.1393}, {\"id\": 4, \"description\": \"Tipo de cambio minorista (promedio vendedor)\", \"unit\": \"Pesos argentinos por dólar estadounidense\", \"frequency\": \"daily\", \"last_date\": \"2026-12-11\", \"last_value\": 1654.49}, {\"id\": 28, \"description\": \"Inflación interanual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 33.1}, {\"id\": 31, \"description\": \"Unidad de valor adquisitivo (base 31.3.16=14.05)\", \"unit\": \"En ARS\", \"frequency\": \"daily\", \"last_date\": \"2026-12-14\", \"last_value\": 2240.65}, {\"id\": 27, \"description\": \"Inflación mensual.\", \"unit\": \"En porcentaje\", \"frequency\": \"monthly\", \"last_date\": \"2026-10-31\", \"last_value\": 2.2}]",
+        "is_error": false
+      },
+      {
+        "name": "get_series",
+        "arguments": {
+          "variable_id": 1188,
+          "start_date": "2026-11-25",
+          "end_date": "2026-12-01"
+        },
+        "output": "{\"variable_id\": 1188, \"count\": 5, \"first\": {\"date\": \"2026-11-25\", \"value\": 1982.89}, \"last\": {\"date\": \"2026-12-01\", \"value\": 1990.51}, \"min\": {\"date\": \"2026-11-25\", \"value\": 1982.89}, \"max\": {\"date\": \"2026-12-01\", \"value\": 1990.51}, \"points\": [{\"date\": \"2026-11-25\", \"value\": 1982.89}, {\"date\": \"2026-11-26\", \"value\": 1984.13}, {\"date\": \"2026-11-27\", \"value\": 1985.38}, {\"date\": \"2026-11-30\", \"value\": 1989.12}, {\"date\": \"2026-12-01\", \"value\": 1990.51}]}",
+        "is_error": false
+      }
+    ],
+    "turns": 3,
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 333,
+      "cache_creation_input_tokens": 2679,
+      "cache_read_input_tokens": 3797
+    },
+    "cost_usd": 0.000540145
+  }
+]
